@@ -17,9 +17,9 @@ from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler
 
 APPLY_LABEL = {
-    "saramin": "🚀 Saramin'da 즉시지원",
-    "jobkorea": "🚀 JobKorea'da 즉시지원",
-    "wanted": "🚀 Wanted'da 지원하기",
+    "saramin": "📱 Saramin ilovasida 즉시지원",
+    "jobkorea": "📱 JobKorea ilovasida 즉시지원",
+    "wanted": "📱 Wanted ilovasida 지원하기",
 }
 KST = timezone(timedelta(hours=9))
 
@@ -72,8 +72,9 @@ def accepted_edit(message: dict, source: str, now: datetime) -> dict:
         e = dict(e)
         e["offset"] = e["offset"] + shift
         entities.append(e)
-    url = find_url(message.get("reply_markup"))
-    markup = {"inline_keyboard": [[{"text": APPLY_LABEL.get(source, "🔗 E'lonni ochish"), "url": url}]]} if url else None
+    # JobKorea: www. havola ilovaga bog'lanmagan, m. havola ilovada ochiladi
+    url = find_url(message.get("reply_markup")).replace("://www.jobkorea.co.kr/", "://m.jobkorea.co.kr/")
+    markup = {"inline_keyboard": [[{"text": APPLY_LABEL.get(source, "📱 Ilovada ochish"), "url": url}]]} if url else None
     out = {
         "chat_id": message["chat"]["id"],
         "message_id": message["message_id"],

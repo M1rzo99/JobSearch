@@ -83,3 +83,19 @@ Telegramda chap pastdagi **Menu** tugmasida:
 7. Vercel > **Deployments** > oxirgisi > **⋯** > **Redeploy**.
 
 Eslatma: GitHub jadvaldagi ishlarni ba'zan 5–15 daqiqa kechiktiradi. Bu normal holat.
+
+## E'lonni ilovada ochish (📱 Ilovada ochish)
+
+Tugma e'lonni Saramin / JobKorea / Wanted ilovasida ochadi (ilova telefoningizda o'rnatilgan bo'lsa).
+Telegram havolani o'zining ichki brauzerida ochsa, ilova ochilmaydi. Shuning uchun bir marta sozlang:
+
+- **Android**: Telegram > Sozlamalar > Suhbat sozlamalari > **Ilova ichidagi brauzer** (In-App Browser) ni o'chiring.
+- **iPhone**: Telegram > Sozlamalar > Suhbat sozlamalari > **Brauzer** > **Safari** ni tanlang.
+
+Saramin iPhone'da ba'zan saytni ochadi; u holda sahifadagi "앱으로 보기" tugmasini bosing.
+Ilova o'rnatilmagan bo'lsa, e'lon oddiy sayt sifatida ochiladi.
+
+## Faqat chet elliklarni oladigan e'lonlar
+
+`profile.yaml` dagi `require_foreigner: true` — e'lon matnida "외국인 가능", "비자 지원", "E-7" kabi
+belgilar bo'lsagina yuboriladi. Hammasini ko'rish uchun `false` qiling.

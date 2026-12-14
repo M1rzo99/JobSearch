@@ -24,8 +24,14 @@ def test_score():
     assert j.score >= 10 and j.matched[0] == "Tarjima"
     assert score_job(Job("x","2","u","일본어 통역","A"), p).score == -1
 
-def test_categories_filter():
+def _no_foreigner_rule():
     p = load_profile()
+    p["require_foreigner"] = False
+    return p
+
+
+def test_categories_filter():
+    p = _no_foreigner_rule()
     ok = lambda t, d="": score_job(Job("x","1","u",t,"A", description=d), p).score > 0
     assert ok("한-우즈베크 무역회사 사무직", "타슈켄트 지사")          # Hamkorlik
     assert ok("백엔드 개발자 (Python)")                                # IT
@@ -85,7 +91,7 @@ def test_clean_token():
 
 def test_profile_filters():
     from app.matcher import max_salary_manwon
-    p = load_profile()
+    p = _no_foreigner_rule()
     mk = lambda **k: score_job(Job("x","1","u", k.pop("title", "백엔드 개발자"), "A", **k), p).score > 0
     assert mk(location="서울 강남구") and mk(location="경기 성남시") and mk(location="대전 유성구")
     assert mk(location="")                                  # hudud yozilmagan -> o'tadi
@@ -103,7 +109,7 @@ def test_profile_filters():
 
 def test_cv_filters():
     from app.matcher import min_required_years
-    p = load_profile()
+    p = _no_foreigner_rule()
     sc = lambda **k: score_job(Job("x","1","u", k.pop("title", "프론트엔드 개발자 (React)"), "A", **k), p).score
     assert sc() > sc(title="QA 엔지니어")                       # CV texnologiyalari yuqoriroq
     assert sc(title="시니어 프론트엔드 개발자") < 0
@@ -112,3 +118,26 @@ def test_cv_filters():
     assert sc(description="내국인만 지원 가능") < 0
     assert sc(description="외국인 가능, 비자 지원") > sc()
     assert min_required_years("경력 3~5년") == 3 and min_required_years("경력무관") is None
+
+
+def test_only_foreigner_friendly():
+    p = load_profile()
+    assert p["require_foreigner"] is True
+    sc = lambda t, d="": score_job(Job("x", "1", "u", t, "A", description=d), p)
+    assert sc("백엔드 개발자 (Python)").score == 0                       # belgisiz -> yuborilmaydi
+    j = sc("백엔드 개발자 (Python)", "외국인 지원 가능, E-7 비자 지원")
+    assert j.score > 0 and "외국인OK" in j.matched
+    assert sc("Frontend Developer", "Visa sponsorship available").score > 0
+    assert sc("우즈베크어 통역사 채용").score > 0                         # o'zbek tili = chet ellik
+    assert sc("프론트엔드 개발자", "외국인 지원 불가").score < 0          # taqiq ustun
+
+
+def test_open_in_app_links():
+    from app.cards import app_url, accepted_keyboard
+    assert app_url("https://www.jobkorea.co.kr/Recruit/GI_Read/123") == "https://m.jobkorea.co.kr/Recruit/GI_Read/123"
+    assert app_url("https://www.wanted.co.kr/wd/5") == "https://www.wanted.co.kr/wd/5"
+    s = "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=1"
+    assert app_url(s) == s
+    kb = job_keyboard("jobkorea:123", "https://www.jobkorea.co.kr/Recruit/GI_Read/123").inline_keyboard
+    assert kb[0][1].url.startswith("https://m.jobkorea.co.kr/") and "Ilovada" in kb[0][1].text
+    assert "ilovasida" in accepted_keyboard(s, "saramin").inline_keyboard[0][0].text

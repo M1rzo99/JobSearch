@@ -1,5 +1,6 @@
 """Telegram xabar dizayni."""
 import html
+import re
 from datetime import datetime
 
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
@@ -23,9 +24,9 @@ def _stars(score: int) -> str:
 
 
 APPLY_LABEL = {
-    "saramin": "🚀 Saramin'da 즉시지원",
-    "jobkorea": "🚀 JobKorea'da 즉시지원",
-    "wanted": "🚀 Wanted'da 지원하기",
+    "saramin": "📱 Saramin ilovasida 즉시지원",
+    "jobkorea": "📱 JobKorea ilovasida 즉시지원",
+    "wanted": "📱 Wanted ilovasida 지원하기",
 }
 
 
@@ -61,16 +62,29 @@ def job_text(job: Job, accepted_note: str = "", email_mode: bool = False) -> str
     return "\n".join(lines)
 
 
+def app_url(url: str) -> str:
+    """E'lon havolasini telefonda saytning o'z ilovasida ochiladigan ko'rinishga keltirish.
+
+    Saytlarning rasmiy App Link / Universal Link fayllari bo'yicha (2026-12 tekshirilgan):
+    - Wanted: www.wanted.co.kr/wd/* -> iPhone va Android ilovasi
+    - JobKorea: m.jobkorea.co.kr/Recruit/GI_Read/* -> iPhone va Android ilovasi
+      (www. manzil ilovaga bog'lanmagan, shuning uchun m. ga almashtiramiz)
+    - Saramin: www/m.saramin.co.kr -> Android ilovasi (iPhone'da sayt ochilishi mumkin)
+    Ilova o'rnatilmagan bo'lsa shu havola oddiy sayt sifatida ochiladi.
+    """
+    return re.sub(r"^https?://(?:www\.)?jobkorea\.co\.kr/", "https://m.jobkorea.co.kr/", url or "")
+
+
 def job_keyboard(uid: str, url: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[[
         InlineKeyboardButton(text="✕ Rad etish", callback_data=f"rej|{uid}"),
-        InlineKeyboardButton(text="🔗 E'lonni ochish", url=url),
+        InlineKeyboardButton(text="📱 Ilovada ochish", url=app_url(url)),
     ]])
 
 
 def accepted_keyboard(url: str, source: str = "") -> InlineKeyboardMarkup:
-    label = APPLY_LABEL.get(source, "🔗 E'lonni ochish")
-    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=label, url=url)]])
+    label = APPLY_LABEL.get(source, "📱 Ilovada ochish")
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=label, url=app_url(url))]])
 
 
 def now_str() -> str:
