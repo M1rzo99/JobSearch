@@ -108,6 +108,12 @@ def passes_filters(job: Job, profile: dict) -> bool:
     return True
 
 
+def foreigner_signal(job: Job, profile: dict) -> list[str]:
+    """E'londa chet elliklarni olishini bildiruvchi belgilar (외국인 가능, 비자 지원, E-7 ...)."""
+    full = " ".join([job.title, " ".join(job.tags), job.description])
+    return _any(full, profile.get("foreigner_signals") or [])
+
+
 def score_job(job: Job, profile: dict) -> Job:
     head = " ".join([job.title, " ".join(job.tags)])
     if _any(head, profile.get("exclude") or []) or not passes_filters(job, profile):
@@ -117,6 +123,10 @@ def score_job(job: Job, profile: dict) -> Job:
     if not cat:
         job.score, job.matched = 0, []
         return job
+    fsig = foreigner_signal(job, profile)
+    if profile.get("require_foreigner") and not fsig:
+        job.score, job.matched = 0, []
+        return job
     score = 0
     for kw, pts in (profile.get("keywords") or {}).items():
         if _has(job.title, kw):
@@ -124,5 +134,8 @@ def score_job(job: Job, profile: dict) -> Job:
         elif _has(job.description, kw) or _has(head, kw):
             score += int(pts)
     job.score = max(score, 4)
-    job.matched = [cat] + [h for h in dict.fromkeys(hits)][:5]
+    tags = [h for h in dict.fromkeys(hits)][:4]
+    if fsig:
+        tags.append("외국인OK")
+    job.matched = [cat] + tags
     return job
