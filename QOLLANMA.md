@@ -97,5 +97,5 @@ Ilova o'rnatilmagan bo'lsa, e'lon oddiy sayt sifatida ochiladi.
 
 ## Faqat chet elliklarni oladigan e'lonlar
 
-`profile.yaml` dagi `require_foreigner: true` — e'lon matnida "외국인 가능", "비자 지원", "E-7" kabi
-belgilar bo'lsagina yuboriladi. Hammasini ko'rish uchun `false` qiling.
+`profile.yaml` dagi `require_foreigner` hozir `false` (barcha mos e'lonlar keladi). `true` qilsangiz, faqat "외국인 가능", "비자 지원", "E-7" kabi
+belgilari bor e'lonlar yuboriladi.
