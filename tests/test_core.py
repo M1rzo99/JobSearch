@@ -121,8 +121,10 @@ def test_cv_filters():
 
 
 def test_only_foreigner_friendly():
+    assert load_profile()["require_foreigner"] is False                 # odatiy: hamma mos e'lonlar
+    assert score_job(Job("x", "1", "u", "백엔드 개발자 (Python)", "A"), load_profile()).score > 0
     p = load_profile()
-    assert p["require_foreigner"] is True
+    p["require_foreigner"] = True
     sc = lambda t, d="": score_job(Job("x", "1", "u", t, "A", description=d), p)
     assert sc("백엔드 개발자 (Python)").score == 0                       # belgisiz -> yuborilmaydi
     j = sc("백엔드 개발자 (Python)", "외국인 지원 가능, E-7 비자 지원")
